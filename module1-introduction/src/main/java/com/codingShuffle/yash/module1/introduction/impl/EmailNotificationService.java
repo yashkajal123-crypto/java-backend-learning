@@ -1,10 +1,7 @@
 package com.codingShuffle.yash.module1.introduction.impl;
 
 import com.codingShuffle.yash.module1.introduction.NotificationService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 
