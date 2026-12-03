@@ -1,82 +1,58 @@
 package com.codingshuffle.SpringbootwebTutorial.module2_RestAPIs.controllers;
 
 import com.codingshuffle.SpringbootwebTutorial.module2_RestAPIs.dto.EmployeeDTO;
-import jakarta.annotation.PostConstruct;
-import jakarta.persistence.criteria.CriteriaBuilder;
+import com.codingshuffle.SpringbootwebTutorial.module2_RestAPIs.entities.EmployeeEntity;
+import com.codingshuffle.SpringbootwebTutorial.module2_RestAPIs.repositories.EmployeeRepository;
+
 import org.springframework.web.bind.annotation.*;
 
-import java.io.InputStream;
-import java.time.LocalDate;
+import java.util.List;
+
 
 @RestController
-// adding the parent requestmapping path then not need to mention that on every method path
 @RequestMapping(path = "/employees")
 public class EmployeeController {
 
 
-//    // demo
-//    @GetMapping( path = "/getmysecretmessage")
-//    public String getmysecretmessage(){
-//        return "Secret message - 34567890@#4567 " ;
-//    }
+    // Constructor type DI here
+    // bad practice -> just for demo here how to connect repo to controll and use it to return as a response to request methods !!
+    private final EmployeeRepository employeeRepository ;
 
-
-//    // response is shown as JSON format -> done by Jackson library when java object is passed through the http message converter .......
-//    @GetMapping( "/{employeeId}")
-//    public EmployeeDTO getEmployeebyID( @PathVariable Long employeeId ) {  // path variable annotation is used when parameter passed is mandatory in url to specify the resource
-//        return new EmployeeDTO( employeeId ,  "Yash" , "Yashkajal123@gmail.com" , 24 , LocalDate.of( 2026 , 9 , 14) , true)  ;
-//    }
-
-
-    // usecase when name of paramter in url and code is different ....
-    @GetMapping( "/{employeeId}")
-    public EmployeeDTO getEmployeebyID( @PathVariable( name = "employeeId" ) Long Id ) {  // path variable annotation is used when parameter passed is mandatory in url to specify the resource
-        return new EmployeeDTO( Id ,  "Yash" , "Yashkajal123@gmail.com" , 24 , LocalDate.of( 2026 , 9 , 14) , true)  ;
+    public EmployeeController( EmployeeRepository employeeRepository ) {
+        this.employeeRepository = employeeRepository ;
     }
 
 
 
-//    // illustration of using request param when parameter is optional not mandatory to access resource using url path
-//    // no need to below path specifying  when parent mapping  is defined on controller class
-//    @GetMapping( path = "/employees")
-//    public String getAllEmployees(@RequestParam Integer age ) {
-//        return " hi age" + age;
-//    }
+    // optional dto is created in below method and returned as  it is efficient to deal with null objects
+    // how , as if dto returns null it is wrapped as optional first and then returned !!!
+        @GetMapping( "/{employeeId}")
+        public EmployeeEntity getEmployeebyID(@PathVariable( name = "employeeId" ) Long Id ) {  // path variable annotation is used when parameter passed is mandatory in url to specify the resource
+            return employeeRepository.findById(Id).orElse( null);
+        }
 
 
 
     // another illustration here.......
-    @GetMapping
-    public String getAllEmployees(@RequestParam( required = false ) Integer age ,
-                                  @RequestParam( required = false ) String sortBy ) {
-        return " hi age" + age + " " +  sortBy ;
-    }
-
-
-    // note above get requests are handled by the browser efficiently
-    // but for other http requests need html page or frontend on browser to view
-    // so , we need Request client like POSTMAN for other requests ..........
-
-
-//    // demo post
-//    @PostMapping
-//    public String createNewEmployee(){
-//        return "Hello from POST" ;
-//    }
+        @GetMapping
+        public List<EmployeeEntity> getAllEmployees( @RequestParam( required = false , name = "inputAge") Integer age ,
+                                      @RequestParam( required = false ) String sortBy ) {
+            return employeeRepository.findAll() ;
+        }
 
 
 
-// use case of @requestbody to get java object using the json / xml data is send by client ............
-    @PostMapping
-    public EmployeeDTO createNewEmployee(@RequestBody EmployeeDTO inputEmployee){
-        inputEmployee.setId(100L);
-        return inputEmployee ;
-    }
+
+    // use case of @requestbody to get java object using the json / xml data is send by client ............
+        @PostMapping
+        public EmployeeEntity createNewEmployee(@RequestBody EmployeeEntity inputEmployee){
+            return employeeRepository.save(inputEmployee) ;
+        }
 
 
-    @PutMapping
-    public String updateEmpByID() {
-        return "Hello from PUT" ;
-    }
+        @PutMapping
+        public String updateEmpByID() {
+            return "Hello from PUT" ;
+        }
 
 }
