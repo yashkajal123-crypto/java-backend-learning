@@ -2,8 +2,9 @@ package com.codingshuffle.SpringbootwebTutorial.module2_RestAPIs.controllers;
 
 import com.codingshuffle.SpringbootwebTutorial.module2_RestAPIs.dto.EmployeeDTO;
 import com.codingshuffle.SpringbootwebTutorial.module2_RestAPIs.entities.EmployeeEntity;
-import com.codingshuffle.SpringbootwebTutorial.module2_RestAPIs.repositories.EmployeeRepository;
 
+import com.codingshuffle.SpringbootwebTutorial.module2_RestAPIs.services.EmployeeService;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,40 +15,42 @@ import java.util.List;
 public class EmployeeController {
 
 
-    // Constructor type DI here
-    // bad practice -> just for demo here how to connect repo to controll and use it to return as a response to request methods !!
-    private final EmployeeRepository employeeRepository ;
+    // notes are -> using the service layer instance we completely remove repository from controller ( direct access which is bad practice
+    // now as we know -> DTO are used in controller to access data between the controller and service layer only , so we need to transform entity here to Dto
+    // after done that replace the EmployeeEntity to EmployeeDTO as return type of all methods in controller class .
 
-    public EmployeeController( EmployeeRepository employeeRepository ) {
-        this.employeeRepository = employeeRepository ;
+
+    // constructor injected this service to controller ......
+    private final EmployeeService employeeService ;
+
+    public EmployeeController(EmployeeService employeeService) {
+        this.employeeService = employeeService;
     }
 
 
 
-    // optional dto is created in below method and returned as  it is efficient to deal with null objects
-    // how , as if dto returns null it is wrapped as optional first and then returned !!!
+    // employeeService's getEmployeeByID method will return the dto as we're using the model mapper there in service layer logic !!! important transformation here
         @GetMapping( "/{employeeId}")
-        public EmployeeEntity getEmployeebyID(@PathVariable( name = "employeeId" ) Long Id ) {  // path variable annotation is used when parameter passed is mandatory in url to specify the resource
-            return employeeRepository.findById(Id).orElse( null);
+        public EmployeeDTO getEmployeeID(@PathVariable( name = "employeeId" ) Long Id ) {
+            return employeeService.getEmployeeById(Id) ;
         }
 
 
 
-    // another illustration here.......
+        // here getALLEmployee method  will return a list of EmployeeDTO ( due to transformation logic applied there )
         @GetMapping
-        public List<EmployeeEntity> getAllEmployees( @RequestParam( required = false , name = "inputAge") Integer age ,
-                                      @RequestParam( required = false ) String sortBy ) {
-            return employeeRepository.findAll() ;
+        public List<EmployeeDTO> getAllEmployees( @RequestParam( required = false , name = "inputAge") Integer age ,
+                                                                    @RequestParam( required = false ) String sortBy ) {
+            return employeeService.getAllEmployees() ;
         }
 
 
-
-
-    // use case of @requestbody to get java object using the json / xml data is send by client ............
+        // here createNewEmployee method of service class returns the saved dto
         @PostMapping
-        public EmployeeEntity createNewEmployee(@RequestBody EmployeeEntity inputEmployee){
-            return employeeRepository.save(inputEmployee) ;
+        public EmployeeDTO createNewEmployee( @Valid  @RequestBody EmployeeDTO inputEmployee){
+            return employeeService.createNewEmployee(inputEmployee) ;
         }
+
 
 
         @PutMapping

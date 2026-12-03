@@ -14,7 +14,7 @@ public class EmployeeDTO {
 
     private LocalDate dateofJoining ;
 
-     private Boolean isActive  ;
+     private Boolean active  ;
 
 
      // default constructor here
@@ -25,13 +25,13 @@ public class EmployeeDTO {
 
 
      // this is all argument constructor created using hold shift and select all the fields at once
-    public EmployeeDTO(Long id, String name, String email, Integer age, LocalDate dateofJoining, Boolean isActive) {
+    public EmployeeDTO(Long id, String name, String email, Integer age, LocalDate dateofJoining, Boolean active) {
         this.id = id;
         this.name = name;
         this.email = email;
         this.age = age;
         this.dateofJoining = dateofJoining;
-        this.isActive = isActive;
+        this.active = active;
     }
 
     public Long getId() {
@@ -75,10 +75,10 @@ public class EmployeeDTO {
     }
 
     public Boolean getActive() {
-        return isActive;
+        return active;
     }
 
     public void setActive(Boolean active) {
-        isActive = active;
+        active = active;
     }
 }
