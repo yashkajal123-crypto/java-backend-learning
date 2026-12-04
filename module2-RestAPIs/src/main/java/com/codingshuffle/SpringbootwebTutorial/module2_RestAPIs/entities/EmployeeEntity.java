@@ -33,6 +33,12 @@ public class EmployeeEntity {
     @JsonProperty("isActive")
     private Boolean isActive  ;
 
+    // new fields are added to entity and dto to learn the annotated validation in detail !!
+    private String role ;   // ADMIN / USER
+
+    private Integer salary ;
+
+
 
     // note - > hibernate is not return the data of these fields in response when repository's instance is used in return type of controller's request methods
     // reason is we do not defined getters and setters for these private fields so hibernate have problem to access
