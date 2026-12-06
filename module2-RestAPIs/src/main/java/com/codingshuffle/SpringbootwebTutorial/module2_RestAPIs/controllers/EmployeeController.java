@@ -1,14 +1,18 @@
 package com.codingshuffle.SpringbootwebTutorial.module2_RestAPIs.controllers;
 import com.codingshuffle.SpringbootwebTutorial.module2_RestAPIs.dto.EmployeeDTO;
+import com.codingshuffle.SpringbootwebTutorial.module2_RestAPIs.exceptions.ResourceNotFoundException;
 import com.codingshuffle.SpringbootwebTutorial.module2_RestAPIs.services.EmployeeService;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.SecureRandom;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 
@@ -49,10 +53,23 @@ public class EmployeeController {
             // using the ResponseEntity<> wrapper class method way....
             Optional<EmployeeDTO> employeeDTO = employeeService.getEmployeeById(Id) ;
             return employeeDTO
-                    .map( employeeDTO1 -> ResponseEntity.ok(employeeDTO1))
-                    .orElse(ResponseEntity.notFound().build() ) ;
+                    .map(ResponseEntity::ok)        // we replace the lambda expression to a method reference: dto -> ResponseEntity.ok(dto
+                    .orElseThrow( () -> new ResourceNotFoundException( "employee not found with id " + Id )) ;
 
      }
+
+
+
+
+//     // we can create an exception handler that is used to handle when employee id not exists in gerEmployeeById method ( get request mapping above defined )
+//    // to handle specific exceptions like that is not great practice , to maintain the uniform code throughout so frontend developers can understand too we can create custom global exceptions ****
+//    @ExceptionHandler(NoSuchElementException.class)
+//    public ResponseEntity<String> handleEmployeeNotFound( NoSuchElementException exception) {
+//        return new ResponseEntity<>( "employee not found" , HttpStatus.NOT_FOUND ) ;
+//    }
+
+
+
 
 
 
@@ -78,6 +95,8 @@ public class EmployeeController {
 
         // @valid is used both in post and put requests but not in the patch mappings for efficient code !!
 
+
+        // we can create or use the created  exception to handle updateEmpById method()  in service class about -> update the resource i.e. Employee only if it exists !!
         @PutMapping(path = "/{employeeId}")
         public  ResponseEntity< EmployeeDTO >   updateEmpByID( @RequestBody @Valid EmployeeDTO employeeDTO , @PathVariable Long employeeId ) {
             return ResponseEntity.ok(employeeService.updateEmpByID( employeeDTO , employeeId));
@@ -86,6 +105,7 @@ public class EmployeeController {
 
 
 
+        // we can use exception handler , at service layer corresponding to this delete request when resource is not found to delete *******
         @DeleteMapping("/{employeeId}")
         public ResponseEntity<Boolean> deleteEmployeeById( @PathVariable Long employeeId) {
             boolean gotDeleted = employeeService.deleteEmployeeById(employeeId );
