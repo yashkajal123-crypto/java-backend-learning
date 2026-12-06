@@ -11,9 +11,9 @@ public class ApiResponse<T>{  // wrapper class is defined here
     @JsonFormat( pattern = "HH:mm:ss dd-MM-yyyy" )         // now convert the default format of timestamp to Json one -> then check for the pattern as needed ***
     private LocalDateTime timestamp ;
 
-    private T data ;
+    private T data ;  // filled on success
 
-    private ApiError error ;
+    private ApiError error ;  // filled  on  error
 
     // default constructor is defined here so the timestamp is set at one place
     public ApiResponse() {

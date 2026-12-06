@@ -20,13 +20,13 @@ public class GlobalResponseHandler implements ResponseBodyAdvice<Object>{
     @Override
     public boolean supports(MethodParameter returnType,
                             Class<? extends HttpMessageConverter<?>> converterType) {
-        return !StringHttpMessageConverter.class.isAssignableFrom(converterType);
+        return !StringHttpMessageConverter.class.isAssignableFrom(converterType);              // apply to all controllers
     }
 
 
     @Override
     public @Nullable Object beforeBodyWrite(@Nullable Object body, MethodParameter returnType, MediaType selectedContentType, Class selectedConverterType, ServerHttpRequest request, ServerHttpResponse response) {
-        if( body instanceof ApiResponse<?> ) {
+        if( body instanceof ApiResponse<?> ) { // avoid double Wrapping ***
             return body;
         }
         return new ApiResponse<>(body) ;

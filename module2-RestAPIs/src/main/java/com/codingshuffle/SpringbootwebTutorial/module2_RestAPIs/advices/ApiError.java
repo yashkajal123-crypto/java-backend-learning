@@ -15,5 +15,5 @@ public class ApiError {
     private HttpStatus status ;
     private  String  message ;
 
-    private List<String > subErrors ;
+    private List<String > subErrors ;  // eg. validation messages
 }
