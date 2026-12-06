@@ -10,8 +10,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.stream.Collectors;
+
 
 
 /**
@@ -35,7 +34,7 @@ public class GlobalExceptionHandler {
     // 2. It returns our custom ApiError object instead of a plain String,
     //    so the client gets structured error details (status + message).
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ApiError> handleEmployeeNotFound( ResourceNotFoundException exception) {
+    public ResponseEntity<ApiResponse<?>> handleEmployeeNotFound( ResourceNotFoundException exception) {
 
         // Old way: returned only a plain text message, with no structure.
 //        return new ResponseEntity<>( "Resource not found" , HttpStatus.NOT_FOUND ) ;
@@ -46,7 +45,7 @@ public class GlobalExceptionHandler {
                 .message( exception.getMessage())   // message given when the exception was thrown
                 .build() ;
 
-        return new ResponseEntity<>( apiError , HttpStatus.NOT_FOUND ) ;
+        return buildErrorResponseEntity(apiError) ;
 
     }
 
@@ -58,14 +57,14 @@ public class GlobalExceptionHandler {
     // ResourceNotFoundException and MethodArgumentNotValidException are still
     // handled by their own methods and only reach this one if nothing else matches.
     @ExceptionHandler( Exception.class)
-    public ResponseEntity<ApiError> handleInternalServerError( Exception exception) {
+    public ResponseEntity<ApiResponse<?>> handleInternalServerError( Exception exception) {
 
         ApiError apiError = ApiError.builder()
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .message( exception.getMessage())
                 .build() ;
 
-        return new ResponseEntity<>( apiError , HttpStatus.INTERNAL_SERVER_ERROR) ;
+        return  buildErrorResponseEntity(apiError) ;
 
     }
 
@@ -84,7 +83,7 @@ public class GlobalExceptionHandler {
     // Spring's default message, which is long and hard to read. This custom
     // handler returns a clean message plus the list of individual field errors.
     @ExceptionHandler( MethodArgumentNotValidException.class)
-    public ResponseEntity<ApiError> handleInputValidationErrors( MethodArgumentNotValidException exception ) {
+    public ResponseEntity<ApiResponse<?>> handleInputValidationErrors( MethodArgumentNotValidException exception ) {
 
         // Collect the error message of every failed validation into one list.
         // These are the messages written in the validation annotations,
@@ -122,15 +121,15 @@ public class GlobalExceptionHandler {
 
 
 
-        return new  ResponseEntity<>( apiError , HttpStatus.BAD_REQUEST) ;
-
+        return buildErrorResponseEntity(apiError) ;
     }
 
 
-
-
-
-
+    // Exception handler uses the same wrapper( apiResponse<?> )  as we defined to transform the api response
+    // means same wrapper format is used when apiError occurs and handled here as when apiResponse is correct and handled by ResponseHandler ( important )
+    private ResponseEntity<ApiResponse<?>> buildErrorResponseEntity(ApiError apiError) {
+        return new ResponseEntity<>( new ApiResponse<>( apiError) , apiError.getStatus() );
+    }
 
 
 }
